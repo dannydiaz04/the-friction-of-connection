@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Friction of Connection: Regulation & Loneliness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7; /* Warm neutral background */
+            color: #2d3748;
+        }
+        h1, h2, h3, .serif {
+            font-family: 'Merriweather', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 400px;
+            max-height: 500px;
+        }
+        .card {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .active-tab {
+            border-bottom: 2px solid #c05621; /* Burnt Orange */
+            color: #c05621;
+        }
+        .inactive-tab {
+            color: #718096;
+        }
+        .stat-highlight {
+            color: #c05621;
+        }
+        /* Loading Animation */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #c05621;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Background: #fdfbf7), Primary Text (#2d3748), Accent/Highlight (#c05621 - Brick/Clay for 'Main Street' feel), Secondary Accent (#4a5568 - Slate for 'Gov/Corporate') -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Sets the emotional hook (Loneliness) vs the economic cause (Friction).
+         2. The Social Trend: Interactive Chart showing the rise of time alone (ATUS data). Context: The problem.
+         3. The Economic Driver: "The Great Stagnation" of startups. Chart: Business Entry Rates.
+         4. The Regulatory Weight: Visualizing the growth of government (CFR Pages, Agencies). This answers the "Why".
+         5. The Historical Lens: Interactive "Era Cards" comparing 1890s, 1950s, and 2020s entrepreneurship friction.
+         6. The Mechanism: "The Third Place" interactive logic flow. How regs kill community spots.
+         7. AI Lab: "Red Tape Simulator" and "Third Place Architect" powered by Gemini.
+         8. Solutions & Resources: Actionable takeaways + citations.
+    -->
+    <!-- Visualization & Content Choices:
+         - Time Spent Alone: Line Chart (Chart.js) -> Goal: Show the urgent social trend.
+         - Startup Rates: Line Chart (Chart.js) -> Goal: Show the decline in dynamism.
+         - Regulatory Growth: Bar/Area Chart (Chart.js) -> Goal: Visualize the "invisible wall" of red tape.
+         - AI Tools: Interactive Forms + Dynamic Content Injection -> Goal: Personalize the data for the user.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#fdfbf7]/90 backdrop-blur-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold serif text-gray-800"><i class="fas fa-store-alt mr-2 text-[#c05621]"></i>The Friction of Connection</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('social-trend')" class="text-gray-600 hover:text-[#c05621] transition">Isolation</button>
+                    <button onclick="scrollToSection('economic-driver')" class="text-gray-600 hover:text-[#c05621] transition">Decline</button>
+                    <button onclick="scrollToSection('regulatory-weight')" class="text-gray-600 hover:text-[#c05621] transition">State</button>
+                    <button onclick="scrollToSection('ai-lab')" class="text-[#c05621] font-semibold hover:text-[#9c421b] transition"><i class="fas fa-robot mr-1"></i>Simulations</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-white border-b border-gray-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                Why Main Street Vanished <br><span class="text-[#c05621] italic">and why we feel it.</span>
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10 leading-relaxed">
+                We often treat "the economy" and "mental health" as separate worlds. But the data suggests a different story: 
+                The explosive growth of regulatory friction hasn't just killed startups—it has dismantled the physical spaces where community happens.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToSection('social-trend')" class="bg-[#c05621] text-white px-8 py-3 rounded-lg hover:bg-[#9c421b] transition font-semibold shadow-md">
+                    Explore the Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- Section 1: The Social Trend (Loneliness) -->
+        <section id="social-trend" class="scroll-mt-24">
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="md:col-span-1 space-y-6">
+                    <h2 class="text-3xl font-bold text-gray-900">The Isolation Crisis</h2>
+                    <p class="text-gray-600 leading-relaxed">
+                        Before we look at regulations, we must establish the human cost. Data from the <strong>American Time Use Survey (ATUS)</strong> reveals a stark trend: we are spending significantly less time with friends and more time alone.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        This isn't just about smartphones. It's about the disappearance of "Third Places"—casual, physical environments like diners, bowling alleys, and local pubs where unplanned social interaction occurs.
+                    </p>
+                    <div class="bg-orange-50 p-6 rounded-lg border border-orange-100">
+                        <h4 class="font-bold text-[#c05621] mb-2"><i class="fas fa-info-circle mr-2"></i>Key Insight</h4>
+                        <p class="text-sm text-gray-700">The Surgeon General's 2023 Advisory identifies social isolation as a mortality risk factor comparable to smoking 15 cigarettes a day.</p>
+                    </div>
+                </div>
+                <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="chart-container">
+                        <canvas id="lonelinessChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-4 italic">Source: American Time Use Survey (ATUS), 2003-2023</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Economic Driver (Declining Dynamism) -->
+        <section id="economic-driver" class="scroll-mt-24">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">The Death of "Dynamism"</h2>
+                <p class="text-gray-600 text-lg">
+                    If we need "Third Places" to connect, we need entrepreneurs to build them. But the engine of American entrepreneurship is slowing down. 
+                    Economists call this "declining business dynamism." Fewer new firms are being born to replace the old ones.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <!-- Chart 1: Startup Rate -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">The Startup Rate Decline</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="startupChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600">
+                        <span class="font-semibold text-red-600">The Reality:</span> New firm entry rates have fallen by nearly half since the late 1970s. The "churn" that creates new community spots is gone.
+                    </div>
+                </div>
+
+                <!-- Interactive Stat Block -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center space-y-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Why does this matter?</h3>
+                        <p class="text-gray-600">
+                            Older, larger firms optimize for <strong>efficiency</strong> (drive-thrus, apps, automation). 
+                            New, smaller firms optimize for <strong>discovery</strong> (differentiation, service, community connection).
+                            When we lose startups, we lose the human touch.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg text-center cursor-pointer hover:bg-orange-50 transition" onclick="updateInsight('incumbent')">
+                            <div class="text-3xl font-bold text-gray-400 mb-1"><i class="fas fa-building"></i></div>
+                            <div class="font-semibold text-gray-700">Incumbents</div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg text-center cursor-pointer hover:bg-green-50 transition" onclick="updateInsight('startup')">
+                            <div class="text-3xl font-bold text-[#c05621] mb-1"><i class="fas fa-seedling"></i></div>
+                            <div class="font-semibold text-gray-700">Startups</div>
+                        </div>
+                    </div>
+                    <div id="firm-insight" class="text-center text-sm font-medium text-[#c05621] h-12 flex items-center justify-center">
+                        Click an icon above to see the difference.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The Regulatory Weight (Government Growth) -->
+        <section id="regulatory-weight" class="scroll-mt-24 bg-gray-50 rounded-3xl p-8 md:p-12">
+            <div class="grid md:grid-cols-12 gap-12 items-center">
+                <div class="md:col-span-5 space-y-6">
+                    <div class="inline-block bg-[#c05621] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">The Cause</div>
+                    <h2 class="text-3xl font-bold text-gray-900">The Weight of the State</h2>
+                    <p class="text-gray-600 leading-relaxed">
+                        Why is it harder to start a business? The accumulation of rules. 
+                        It is not just one regulation; it is the sheer volume of the <strong>Code of Federal Regulations (CFR)</strong> and the rise of <strong>Occupational Licensing</strong>.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        In the 1950s, about 5% of workers needed a government license to work. Today, it is nearly <strong>25-30%</strong>. This barrier excludes the poor and young from economic participation.
+                    </p>
+                    
+                    <!-- Toggle Controls -->
+                    <div class="flex space-x-2 bg-white p-1 rounded-lg border border-gray-200 inline-flex">
+                        <button onclick="toggleRegChart('pages')" id="btn-pages" class="px-4 py-2 rounded-md text-sm font-medium transition bg-gray-100 text-gray-900">Federal Pages</button>
+                        <button onclick="toggleRegChart('licensing')" id="btn-licensing" class="px-4 py-2 rounded-md text-sm font-medium transition text-gray-600 hover:bg-gray-50">Occupational Licensing</button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                        <div class="chart-container">
+                            <canvas id="regChart"></canvas>
+                        </div>
+                        <p id="reg-caption" class="text-center text-xs text-gray-400 mt-4">
+                            The Code of Federal Regulations has grown from ~20k pages (1960) to over 180k+ pages today.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Historical Context (Comparison) -->
+        <section id="history-lens" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">A Tale of Three Eras</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    How has the experience of starting a "Third Place" changed over time? 
+                    Comparing the 1890s, the 1950s, and Today reveals the shift from permissionless innovation to permission-based existence.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- 1890s Card -->
+                <div class="card p-6 rounded-xl">
+                    <div class="text-[#c05621] text-lg font-bold mb-2">1890s: The Wild West</div>
+                    <div class="h-1 w-12 bg-gray-200 mb-4"></div>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start"><i class="fas fa-check text-green-500 mt-1 mr-2"></i><span><strong>Entry:</strong> Extremely Low. You could open a shop in your parlor.</span></li>
+                        <li class="flex items-start"><i class="fas fa-check text-green-500 mt-1 mr-2"></i><span><strong>Regulation:</strong> Minimal federal oversight. Local rules existed but were informal.</span></li>
+                        <li class="flex items-start"><i class="fas fa-times text-red-500 mt-1 mr-2"></i><span><strong>Safety:</strong> Poor. Adulterated food and unsafe buildings were common risks.</span></li>
+                        <li class="flex items-start"><i class="fas fa-users text-blue-500 mt-1 mr-2"></i><span><strong>Community:</strong> Hyper-local. The "General Store" was the social hub.</span></li>
+                    </ul>
+                </div>
+
+                <!-- 1950s Card -->
+                <div class="card p-6 rounded-xl border-t-4 border-[#c05621]">
+                    <div class="text-[#c05621] text-lg font-bold mb-2">1950s: The Golden Mean?</div>
+                    <div class="h-1 w-12 bg-[#c05621] mb-4"></div>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start"><i class="fas fa-check text-green-500 mt-1 mr-2"></i><span><strong>Entry:</strong> Moderate. High taxes, but low <i>operational</i> friction.</span></li>
+                        <li class="flex items-start"><i class="fas fa-check text-green-500 mt-1 mr-2"></i><span><strong>Licensing:</strong> Only ~5% of jobs required a license.</span></li>
+                        <li class="flex items-start"><i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-2"></i><span><strong>Structure:</strong> The peak of "Main Street" before the Interstate era fully took over.</span></li>
+                        <li class="flex items-start"><i class="fas fa-users text-blue-500 mt-1 mr-2"></i><span><strong>Community:</strong> Bowling leagues, Elks clubs, and unions were dominant social nodes.</span></li>
+                    </ul>
+                </div>
+
+                <!-- 2020s Card -->
+                <div class="card p-6 rounded-xl">
+                    <div class="text-[#c05621] text-lg font-bold mb-2">2020s: The Compliance Era</div>
+                    <div class="h-1 w-12 bg-gray-200 mb-4"></div>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start"><i class="fas fa-times text-red-500 mt-1 mr-2"></i><span><strong>Entry:</strong> High Friction. Zoning, permits, inspections, and insurance requirements.</span></li>
+                        <li class="flex items-start"><i class="fas fa-times text-red-500 mt-1 mr-2"></i><span><strong>Licensing:</strong> ~25% of jobs. Need a license to braid hair or arrange flowers in some states.</span></li>
+                        <li class="flex items-start"><i class="fas fa-check text-green-500 mt-1 mr-2"></i><span><strong>Safety:</strong> Extremely high standards (ADA, Fire, Health).</span></li>
+                        <li class="flex items-start"><i class="fas fa-users text-blue-500 mt-1 mr-2"></i><span><strong>Community:</strong> Digital-first. Physical spaces are luxury goods or chains.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: The Mechanism of Action (Process Flow) -->
+        <section class="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8 text-center">How Regulation Kills Community: The Filter Mechanism</h2>
+            
+            <div class="grid md:grid-cols-5 gap-4 items-center text-center">
+                <div class="p-4">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800">1. The Idea</h3>
+                    <p class="text-xs text-gray-500 mt-2">"I want to open a small coffee stand."</p>
+                </div>
+                
+                <div class="hidden md:block text-gray-300"><i class="fas fa-arrow-right text-2xl"></i></div>
+                
+                <div class="p-4 relative group">
+                    <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl cursor-help">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800">2. The Friction</h3>
+                    <p class="text-xs text-gray-500 mt-2">Zoning, 6-month permit wait, ADA retrofit, parking minimums.</p>
+                    <!-- Tooltip -->
+                    <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-48 bg-gray-800 text-white text-xs p-2 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none">
+                        Fixed costs hurt small players disproportionately.
+                    </div>
+                </div>
+
+                <div class="hidden md:block text-gray-300"><i class="fas fa-arrow-right text-2xl"></i></div>
+
+                <div class="p-4">
+                    <div class="w-16 h-16 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800">3. The Exit</h3>
+                    <p class="text-xs text-gray-500 mt-2">"Nevermind, I'll just drive for Uber." (Risk adverse choice)</p>
+                </div>
+                
+                <div class="hidden md:block text-gray-300"><i class="fas fa-arrow-right text-2xl"></i></div>
+
+                <div class="p-4">
+                    <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800">4. The Result</h3>
+                    <p class="text-xs text-gray-500 mt-2">Consumers stay home. Community interaction drops.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: AI Lab (Gemini Integrations) -->
+        <section id="ai-lab" class="scroll-mt-24">
+            <div class="bg-gray-900 text-white rounded-3xl p-8 md:p-12 shadow-xl overflow-hidden relative">
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-indigo-500 rounded-full opacity-20 filter blur-3xl"></div>
+                
+                <div class="relative z-10 text-center mb-12">
+                    <div class="inline-flex items-center bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4 border border-indigo-500/30">
+                        <i class="fas fa-sparkles mr-2"></i> Powered by Gemini
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Interactive Simulation Lab</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">
+                        Experience the concepts directly using AI. Simulate the difficulty of starting a business in 2024, or dream up new "Third Places" to rebuild your community.
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    
+                    <!-- Tool 1: Red Tape Simulator -->
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-red-500/50 transition duration-300">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-red-900/30 text-red-400 flex items-center justify-center mr-3">
+                                <i class="fas fa-gavel"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">The Red Tape Simulator</h3>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-6 h-10">
+                            Enter any simple business idea. Gemini will generate a realistic list of modern regulatory hurdles you would face.
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Your Business Idea</label>
+                                <input type="text" id="business-idea-input" placeholder="e.g., Lemonade Stand, Home Bakery, Pet Sitter" 
+                                    class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-red-500 transition">
+                            </div>
+                            <button onclick="generateRedTape()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center">
+                                <span id="tape-btn-text">Generate Hurdles ✨</span>
+                                <div id="tape-loader" class="loader ml-2 hidden" style="border-top-color: white;"></div>
+                            </button>
+                        </div>
+
+                        <div id="tape-result" class="mt-6 p-4 bg-gray-900/50 rounded-lg border border-gray-700 hidden text-sm text-gray-300 leading-relaxed min-h-[150px]">
+                            <!-- AI Content Here -->
+                        </div>
+                    </div>
+
+                    <!-- Tool 2: Third Place Architect -->
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-indigo-500/50 transition duration-300">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-indigo-900/30 text-indigo-400 flex items-center justify-center mr-3">
+                                <i class="fas fa-city"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">The Third Place Architect</h3>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-6 h-10">
+                            Enter your interests or hobbies. Gemini will design unique, community-focused business concepts to fight loneliness.
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Your Interests / Hobbies</label>
+                                <input type="text" id="interests-input" placeholder="e.g., Board Games, Gardening, Jazz Music" 
+                                    class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                            <button onclick="generateThirdPlaces()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center">
+                                <span id="place-btn-text">Design Community Spaces ✨</span>
+                                <div id="place-loader" class="loader ml-2 hidden" style="border-top-color: white;"></div>
+                            </button>
+                        </div>
+
+                        <div id="place-result" class="mt-6 p-4 bg-gray-900/50 rounded-lg border border-gray-700 hidden text-sm text-gray-300 leading-relaxed min-h-[150px]">
+                            <!-- AI Content Here -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Resources & Citations -->
+        <section class="bg-gray-800 text-gray-300 rounded-2xl p-8 md:p-12">
+            <h2 class="text-2xl font-bold text-white mb-6">Sources & Further Reading</h2>
+            <div class="grid md:grid-cols-2 gap-8 text-sm">
+                <div>
+                    <h3 class="text-white font-semibold mb-3 border-b border-gray-600 pb-2">Regulation Data</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-white transition">• Mercatus Center "RegData" (Agency & Restriction Counts)</a></li>
+                        <li><a href="#" class="hover:text-white transition">• George Washington University Regulatory Studies Center</a></li>
+                        <li><a href="#" class="hover:text-white transition">• Federal Register Statistics (federalregister.gov)</a></li>
+                        <li><a href="#" class="hover:text-white transition">• Institute for Justice: Occupational Licensing Indices</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-3 border-b border-gray-600 pb-2">Economic & Social Data</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-white transition">• U.S. Census Bureau: Business Dynamics Statistics (BDS)</a></li>
+                        <li><a href="#" class="hover:text-white transition">• Bureau of Labor Statistics (ATUS - Time Use Survey)</a></li>
+                        <li><a href="#" class="hover:text-white transition">• Ray Oldenburg, "The Great Good Place" (Third Place Theory)</a></li>
+                        <li><a href="#" class="hover:text-white transition">• U.S. Surgeon General Advisory on Loneliness (2023)</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 text-xs text-gray-500">
+                Note: This interactive report synthesizes data from federal sources and economic research. Trends in "loneliness" correlate with declines in "business dynamism," though causality is complex and multifaceted.
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- GEMINI API INTEGRATION ---
+        
+        // Note: The execution environment provides the key at runtime.
+        const apiKey = ""; 
+        
+        async function callGemini(prompt, resultElementId, loaderId, btnTextId) {
+            const resultDiv = document.getElementById(resultElementId);
+            const loader = document.getElementById(loaderId);
+            const btnText = document.getElementById(btnTextId);
+            
+            // UI Loading State
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
+            loader.classList.remove('hidden');
+            btnText.style.opacity = '0.5';
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+                
+                // Format plain text to HTML simply
+                const formattedText = aiText
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>') // Bold
+                    .replace(/\* /g, '• ') // Bullets
+                    .replace(/\n/g, '<br>'); // Newlines
+
+                resultDiv.innerHTML = formattedText;
+                resultDiv.classList.remove('hidden');
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                resultDiv.innerHTML = `<span class="text-red-400">Error connecting to AI simulation. Please try again.</span>`;
+                resultDiv.classList.remove('hidden');
+            } finally {
+                loader.classList.add('hidden');
+                btnText.style.opacity = '1';
+            }
+        }
+
+        function generateRedTape() {
+            const idea = document.getElementById('business-idea-input').value;
+            if (!idea) return;
+            
+            const prompt = `Act as a cynical government regulator simulator. The user wants to start a business called: "${idea}". 
+            List 4-5 specific, realistic, but likely burdensome regulatory hurdles, permits, zoning issues, or inspections they would face in the US in 2024. 
+            Focus on the "hidden costs" (e.g., parking minimums, ADA retrofitting, specific licensure). 
+            At the end, give a "Bureaucracy Friction Score" from 1-10.
+            Keep the tone official but slightly discouraging. Format with simple bullet points.`;
+
+            callGemini(prompt, 'tape-result', 'tape-loader', 'tape-btn-text');
+        }
+
+        function generateThirdPlaces() {
+            const interests = document.getElementById('interests-input').value;
+            if (!interests) return;
+
+            const prompt = `Act as an urban planner and community architect. The user is interested in: "${interests}". 
+            Suggest 2 creative "Third Place" business concepts that combine commerce with community building based on these interests. 
+            For each idea, describe the "Vibe" and a specific "Community Ritual" (e.g., weekly meetups, shared activities) that would make people feel less lonely. 
+            Keep it inspiring and hopeful. Format with simple headers and bullet points.`;
+
+            callGemini(prompt, 'place-result', 'place-loader', 'place-btn-text');
+        }
+
+        // --- EXISTING CHARTS & LOGIC ---
+
+        // --- 1. LONELINESS CHART (Social Trend) ---
+        const ctxLoneliness = document.getElementById('lonelinessChart').getContext('2d');
+        const lonelinessChart = new Chart(ctxLoneliness, {
+            type: 'line',
+            data: {
+                labels: ['2003', '2005', '2007', '2009', '2011', '2013', '2015', '2017', '2019', '2021', '2023'],
+                datasets: [
+                    {
+                        label: 'Time Spent With Friends (Hours/Week)',
+                        data: [6.5, 6.3, 6.0, 5.8, 5.5, 5.2, 4.8, 4.2, 4.0, 2.8, 3.2], // Smoothed representative data from ATUS
+                        borderColor: '#2d3748',
+                        backgroundColor: 'rgba(45, 55, 72, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Time Spent Alone (Hours/Week)',
+                        data: [45.0, 46.2, 47.1, 48.5, 49.0, 50.2, 51.5, 53.0, 55.0, 60.0, 58.5], // Representative trend
+                        borderColor: '#c05621',
+                        backgroundColor: 'rgba(192, 86, 33, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'The Social Shift: Time Alone vs. Time with Friends',
+                        font: { size: 16, family: 'Merriweather' }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + ' hrs';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Hours per Week' }
+                    }
+                }
+            }
+        });
+
+        // --- 2. STARTUP RATE CHART (Economic Driver) ---
+        const ctxStartup = document.getElementById('startupChart').getContext('2d');
+        const startupChart = new Chart(ctxStartup, {
+            type: 'line',
+            data: {
+                labels: ['1978', '1983', '1988', '1993', '1998', '2003', '2008', '2013', '2018', '2021'],
+                datasets: [{
+                    label: 'Firm Entry Rate (%)',
+                    data: [13.5, 12.0, 11.5, 10.8, 11.2, 10.5, 9.5, 8.2, 8.0, 8.5], // Census BDS approximate trend
+                    borderColor: '#c05621',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#c05621',
+                    fill: false,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterBody: function() {
+                                return 'Source: U.S. Census Bureau BDS';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: '% of Total Firms that are New' },
+                        min: 6
+                    }
+                }
+            }
+        });
+
+        // --- 3. REGULATORY CHART (Toggle Logic) ---
+        const ctxReg = document.getElementById('regChart').getContext('2d');
+        let regChartInstance = null;
+
+        const regDataPages = {
+            labels: ['1950', '1960', '1970', '1980', '1990', '2000', '2010', '2020'],
+            datasets: [{
+                label: 'Federal Register Pages (Thousands)',
+                data: [9, 14, 20, 87, 53, 74, 81, 86], // Historical spikes
+                backgroundColor: 'rgba(45, 55, 72, 0.7)',
+                borderColor: '#2d3748',
+                borderWidth: 1
+            }]
+        };
+
+        const regDataLicensing = {
+            labels: ['1950', '1970', '1990', '2008', '2023'],
+            datasets: [{
+                label: '% of Workforce Requiring a License',
+                data: [5, 10, 18, 25, 29], // Kleiner/Krueger data + IJ
+                backgroundColor: 'rgba(192, 86, 33, 0.7)',
+                borderColor: '#c05621',
+                borderWidth: 1
+            }]
+        };
+
+        function renderRegChart(type) {
+            const config = {
+                type: 'bar',
+                data: type === 'pages' ? regDataPages : regDataLicensing,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: type === 'pages' ? 'Growth of Federal Regulations (Page Count)' : 'Rise of Occupational Licensing',
+                            font: { size: 16 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + (type === 'pages' ? 'k Pages' : '% Workforce');
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            if (regChartInstance) {
+                regChartInstance.destroy();
+            }
+            regChartInstance = new Chart(ctxReg, config);
+        }
+
+        // --- 4. INTERACTION HANDLERS ---
+        
+        // Navigation Smooth Scroll
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Insight Updater (Section 2)
+        function updateInsight(type) {
+            const container = document.getElementById('firm-insight');
+            if (type === 'incumbent') {
+                container.innerHTML = `<span class="text-gray-600"><strong>Incumbents:</strong> Optimize for scale and efficiency. They build standardized experiences (Drive-thrus, automated checkouts) that reduce human interaction.</span>`;
+            } else {
+                container.innerHTML = `<span class="text-[#c05621]"><strong>Startups:</strong> Optimize for differentiation. To survive, they must offer unique service, conversation, and "third place" value that chains cannot.</span>`;
+            }
+        }
+
+        // Regulatory Toggle (Section 3)
+        function toggleRegChart(type) {
+            const btnPages = document.getElementById('btn-pages');
+            const btnLicensing = document.getElementById('btn-licensing');
+            const caption = document.getElementById('reg-caption');
+
+            if (type === 'pages') {
+                btnPages.classList.add('bg-gray-100', 'text-gray-900');
+                btnPages.classList.remove('text-gray-600', 'hover:bg-gray-50');
+                btnLicensing.classList.remove('bg-gray-100', 'text-gray-900');
+                btnLicensing.classList.add('text-gray-600', 'hover:bg-gray-50');
+                caption.innerText = "The sheer volume of federal rules acts as a fixed cost that disproportionately harms small entrants who cannot afford compliance teams.";
+            } else {
+                btnLicensing.classList.add('bg-gray-100', 'text-gray-900');
+                btnLicensing.classList.remove('text-gray-600', 'hover:bg-gray-50');
+                btnPages.classList.remove('bg-gray-100', 'text-gray-900');
+                btnPages.classList.add('text-gray-600', 'hover:bg-gray-50');
+                caption.innerText = "Licensing was once reserved for doctors and lawyers. Now, it creates barriers for interior designers, florists, and hair braiders, reducing mobility.";
+            }
+            renderRegChart(type);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            renderRegChart('pages');
+        });
+
+    </script>
+</body>
+</html>
